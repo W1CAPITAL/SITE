@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {validatePlan,makeAss,parseDuration,parseOrigin,requestVoice,listVoices,categorizeGenjutsu,categorizeVideoImport,render,probe} from './studio.mjs';
+import {checkVoiceDuration,validatePlan,makeAss,parseDuration,parseOrigin,requestVoice,listVoices,categorizeGenjutsu,categorizeVideoImport,render,probe} from './studio.mjs';
 
 function plan(){
  return {version:1,title:'W1 real-site smoke',resolution:'1080x1920',fps:30,shots:[
@@ -102,4 +102,28 @@ test('Shorts can be the source of authorized real clips, never proof of AI gener
  assert.equal(validatePlan(p).shots[1].kind,'real');
  p.shots[1].sourceTool='https://evil.example/script';
  assert.throws(()=>validatePlan(p),/origem desconhecida/);
+});
+test('a voz pode terminar um quadro depois por arredondamento, mas não perder segundos',()=>{
+ const media=duration=>({duration:40,streams:[{codec_type:'audio',duration}]});
+ checkVoiceDuration(media('10.42'),10.4);
+ assert.throws(()=>checkVoiceDuration(media('10.44'),10.4),/fim da fala/);
+ assert.throws(()=>checkVoiceDuration(media('15'),10.4),/fim da fala/);
+ assert.throws(()=>checkVoiceDuration({duration:1,streams:[]},10.4));
+});
+test('legendas seguem a linha do tempo e permitem quebra automática',()=>{
+ const cue={start:0,end:1.2,text:'Primeira cena'};
+ const p=plan();p.subtitles=[cue,{...cue,start:1,end:2}];
+ assert.throws(()=>validatePlan(p),/sobreposições/);
+ assert.throws(()=>makeAss(p.subtitles,10.4),/sobreposições/);
+ assert.throws(()=>makeAss([{...cue,end:10.45}],10.4));
+ assert.match(makeAss([cue],2),/WrapStyle: 0/);
+});
+test('a robozinha entra como ilustração revisada e a demonstração continua real',()=>{
+ const p=plan(),intro=p.shots[0];
+ Object.assign(intro,{kind:'generated',provider:'w1-3d',caption:'Animação ilustrativa da W1'});
+ assert.throws(()=>validatePlan(p),/TODO/);
+ intro.fullClipReviewed=true;
+ assert.equal(validatePlan(p).shots[0].provider,'w1-3d');
+ p.shots[2]={...intro,role:'proof'};
+ assert.throws(()=>validatePlan(p),/comprova/);
 });

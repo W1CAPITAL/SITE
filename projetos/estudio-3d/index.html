@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#240f1d">
+  <meta name="description" content="Anime a robozinha da W1 em cinco cenas, ajuste os textos à sua voz e prepare um vídeo vertical no próprio navegador.">
+  <link rel="icon" href="../../assets/w1-symbol.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://w1-capital-sales.pages.dev/projetos/estudio-3d/">
+  <title>Estúdio 3D para Reels | W1 Capital</title>
+  <link rel="stylesheet" href="./estudio.css">
+  <script type="module" src="./editor.mjs"></script>
+</head>
+<body>
+<a href="#editor" class="skip">Ir ao editor</a>
+<header>
+  <div class="bar">
+    <a href="../../" aria-label="W1 Capital, início"><img src="../../assets/w1-wordmark.svg" width="174" height="40" alt="W1 Capital"></a>
+    <nav aria-label="Navegação"><a href="../">Projetos</a><a href="../../videos/">Vídeos</a><a href="../../explorar/">Explorar</a></nav>
+  </div>
+</header>
+<main id="editor">
+  <div class="intro">
+    <div><p class="kicker">W1 Reel Studio</p><h1>Estúdio <em>3D</em></h1></div>
+    <p>Personalize a história da robozinha. Ajuste as cinco cenas ao ritmo da sua voz e confira o resultado quadro a quadro.</p>
+  </div>
+  <noscript>Ative o JavaScript para animar a personagem e editar as cenas.</noscript>
+  <div class="bench">
+    <section class="monitor" aria-label="Prévia vertical">
+      <div class="screen">
+        <canvas id="preview" width="540" height="960" aria-label="Robozinha 3D recebe uma mensagem, confere o conteúdo e acena."></canvas>
+        <div id="guides" hidden aria-hidden="true"></div>
+      </div>
+      <div class="player">
+        <div class="clock"><span id="clock">0,00 s</span><span id="duration">10,00 s</span></div>
+        <input id="seek" aria-label="Posição no vídeo" type="range" value="0" min="0" max="299" step="1">
+        <div class="transport">
+          <button id="back" aria-label="Quadro anterior" title="Quadro anterior"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zm14 0v14L8 12z"/></svg></button>
+          <button id="play" aria-label="Reproduzir" title="Reproduzir"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg></button>
+          <button id="next" aria-label="Próximo quadro" title="Próximo quadro"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="desk" aria-labelledby="timeline">
+      <div class="row"><h2 id="timeline">Cenas</h2><span id="counter"></span></div>
+      <div id="beats" role="group" aria-label="Escolher uma cena"></div>
+      <div class="row editor-label"><label for="phrase" id="scene-label">Texto da cena</label><span id="interval"></span></div>
+      <textarea id="phrase" maxlength="52" rows="2" placeholder="Sem texto nesta cena"></textarea>
+      <div class="row timing">
+        <label for="cut" id="cut-label">Fim da cena</label>
+        <input id="cut" type="range" min="15" max="99" aria-label="Ajustar o corte entre duas cenas">
+        <output for="cut" id="cut-value"></output>
+      </div>
+      <fieldset class="colors"><legend>Paleta</legend><div id="themes"></div></fieldset>
+      <div class="checks">
+        <label><input type="checkbox" id="captions" checked> Mostrar textos</label>
+        <label><input type="checkbox" id="safe"> Guias de margem</label>
+      </div>
+      <div class="sound">
+        <div class="row">
+          <h2>Áudio</h2>
+          <button class="link" id="remove-audio" hidden>Remover</button>
+        </div>
+        <div id="waveform" hidden>
+          <canvas id="wave" width="920" height="92" aria-label="Forma de onda da faixa selecionada"></canvas>
+          <span id="cursor" aria-hidden="true"></span>
+          <input id="scrub" type="range" min="0" max="299" value="0" step="1" aria-label="Ir para um ponto da faixa de áudio">
+        </div>
+        <div class="row" id="length-box">
+          <label for="length">Duração sem áudio</label>
+          <input id="length" type="range" min="75" max="1800" value="300" step="1">
+          <output for="length" id="seconds">10,00 s</output>
+        </div>
+        <p id="audio-label">Escolha um áudio de 2,5 a 60 s. As cenas acompanham sua duração. O arquivo fica no aparelho.</p>
+        <button id="choose-audio" class="outline">Adicionar áudio</button>
+        <input type="file" id="audio-file" accept="audio/*" hidden>
+      </div>
+      <div class="actions">
+        <button class="main" id="record">Gravar prévia</button>
+        <button class="outline" id="save">Salvar projeto</button>
+        <button class="link" id="open">Abrir projeto</button>
+        <input type="file" id="project-file" accept=".json,application/json" hidden>
+      </div>
+      <p role="status" id="notice">A prévia começa sem áudio. O projeto salva os textos, a paleta e os tempos em JSON.</p>
+      <a id="result" hidden download>Baixar a gravação</a>
+      <details>
+        <summary>Outras opções de exportação</summary>
+        <div class="actions"><button id="still" class="outline">Quadro em PNG</button><button id="srt" class="outline">Legendas SRT</button><button id="sheet" class="outline">Revisar cinco cenas em PNG</button></div>
+        <p>A gravação no dispositivo usa a velocidade do navegador. Para gerar todos os quadros em MP4 vertical, salve o projeto e use o <a href="https://github.com/W1CAPITAL/SITE/tree/main/scripts/reel-studio#estudio-3d">renderizador local em Full HD</a>.</p>
+        <p>As guias são apenas uma referência para a revisão. O áudio deve ser selecionado novamente ao reabrir o projeto.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer><span>W1 Capital · Animação ilustrativa</span><a href="../#planejamento">Criar roteiro</a><a href="../../videos/">Ver vídeos da W1</a></footer>
+</body>
+</html>

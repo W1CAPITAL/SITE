@@ -15,6 +15,7 @@ export const GENJUTSU=Object.freeze({
 });
 export const categorizeGenjutsu=name=>GENJUTSU[name]||null;
 export const VIDEO_IMPORTS=Object.freeze({
+ 'w1-3d':'w1-3d-render',
  'hypit-ai/hypit':'hypit-svml-render',
  'webportalim/MotionSmith-AI-Pro-Text-to-Motion-for-Sequencer':'unreal-sequencer-export'
 });
@@ -66,14 +67,26 @@ export function validatePlan(p){
  }
  check(p.audio.effectsGain===undefined||finite(p.audio.effectsGain)&&p.audio.effectsGain>=0&&p.audio.effectsGain<=.4,'Efeitos sonoros devem ficar abaixo da narração');
 
- if(p.subtitles)for(const x of p.subtitles)check(finite(x.start)&&finite(x.end)&&x.start>=0&&x.end>x.start&&x.end<=duration+.05&&typeof x.text==='string'&&x.text.length>0&&x.text.length<=170,'Legenda/timing inválidos');
+ if(p.subtitles!=null)checkSubtitles(p.subtitles,duration);
  return {...p,duration:Math.round(duration*1000)/1000};
 }
 export function parseDuration(n){check(finite(n)&&n>=0,'Tempo inválido');let v=Math.round(n*100);const h=Math.floor(v/360000);v%=360000;const m=Math.floor(v/6000);v%=6000;const s=Math.floor(v/100);const c=v%100;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0');}
 const assEscape=s=>s.replace(/\\/g,'\\\\').replace(/[{}]/g,m=>'\\'+m).replace(/[\r\n]/g,' ').replace(/<[^>]+>/g,'').trim();
+function checkSubtitles(subtitles,duration){
+ check(Array.isArray(subtitles),'Legendas inválidas');
+ let end=0;
+ for(const item of subtitles){
+  check(item&&finite(item.start)&&finite(item.end)&&item.start>=end-1e-8&&item.start>=0&&
+   Math.round(item.end*100)>Math.round(item.start*100)&&item.end<=duration+1/30&&
+   typeof item.text==='string'&&item.text.trim().length>0&&item.text.length<=170,
+   'Revise a ordem, os intervalos e o texto das legendas. Evite sobreposições.');
+  end=item.end;
+ }
+}
 export function makeAss(subtitles,duration){
- const head='[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Main,DejaVu Sans,59,&H00FFFFFF,&H00FFFFFF,&HCC140B17,&H8C160A12,1,0,0,0,100,100,0,0,3,12,0,2,72,72,290,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
- return head+subtitles.map(x=>{check(finite(x.start)&&finite(x.end)&&x.start>=0&&x.end>x.start&&x.end<=duration+.05,'Tempos de legenda inválidos');return 'Dialogue: 0,'+parseDuration(x.start)+','+parseDuration(x.end)+',Main,,0,0,0,,'+assEscape(x.text);}).join('\n')+'\n';
+ checkSubtitles(subtitles,duration);
+ const head='[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Main,DejaVu Sans,59,&H00FFFFFF,&H00FFFFFF,&HCC140B17,&H8C160A12,1,0,0,0,100,100,0,0,3,12,0,2,72,72,290,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
+ return head+subtitles.map(x=>{return 'Dialogue: 0,'+parseDuration(x.start)+','+parseDuration(x.end)+',Main,,0,0,0,,'+assEscape(x.text);}).join('\n')+'\n';
 }
 export function parseOrigin(s){const u=new URL(s);check(u.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(u.hostname)&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash,'VoiceStudio exige localhost; não exponha uma API de voz pública');return u.origin;}
 export async function requestVoice({base,text,voice,fetcher=fetch}){
@@ -95,11 +108,17 @@ export async function listVoices({base,fetcher=fetch}){
 }
 function exec(bin,args){return new Promise((resolve,reject)=>{const p=spawn(bin,args,{stdio:['ignore','pipe','pipe']});let out='',err='';p.stdout.on('data',b=>{if(out.length<2e6)out+=b});p.stderr.on('data',b=>{if(err.length<2e6)err+=b});p.on('error',reject);p.on('close',code=>code===0?resolve(out):reject(Error(bin+' falhou: '+err.slice(-1200))));});}
 export async function probe(file){const out=await exec('ffprobe',['-v','error','-show_format','-show_streams','-of','json',file]);const j=JSON.parse(out);return {duration:Number(j.format?.duration),streams:j.streams||[]};}
+export function checkVoiceDuration(media,duration){
+ const voice=media.streams.find(stream=>stream.codec_type==='audio');
+ const seconds=Number(voice?.duration??media.duration);
+ check(voice&&finite(seconds)&&seconds>0,'Escolha uma narração com duração conhecida.');
+ check(seconds<=duration+1/30,'A voz dura '+seconds.toFixed(2)+' s e o vídeo dura '+duration.toFixed(2)+' s. Ajuste as cenas para preservar o fim da fala.');
+}
 async function inputChecks(root,plan){
  const files=[...plan.shots.map(x=>x.file),plan.audio.voice,...(plan.audio.music?[plan.audio.music]:[]),...(plan.audio.effects?[plan.audio.effects]:[])];
  for(const f of new Set(files)){const file=inside(root,f),st=await stat(file);check(st.isFile()&&st.size>0,'Mídia vazia: '+f);const real=await realpath(file);check(real.startsWith(root+path.sep),'Mídia fora do projeto: '+f);}
  for(let i=0;i<plan.shots.length;i++){const s=plan.shots[i],m=await probe(inside(root,s.file));check(m.streams.some(x=>x.codec_type==='video')&&finite(m.duration)&&s.start+s.duration<=m.duration+.1,'Clip '+(i+1)+' não tem vídeo ou duração adequada');}
- const voice=await probe(inside(root,plan.audio.voice));check(voice.streams.some(x=>x.codec_type==='audio')&&voice.duration<=plan.duration+5,'Regrave ou ajuste o tempo da voz');
+ checkVoiceDuration(await probe(inside(root,plan.audio.voice)),plan.duration);
 }
 export async function render(planPath,outPath,{width=1080,height=1920,preset='medium'}={}){
  const root=path.dirname(path.resolve(planPath)),p=validatePlan(JSON.parse(await readFile(planPath,'utf8')));

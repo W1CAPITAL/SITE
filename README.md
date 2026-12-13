@@ -132,6 +132,12 @@ O site institucional e a landing `/lexispredict/` usam estilos finais leves em `
 Executar `node --test sales/conversion-redesign.test.mjs` junto à suíte do GitHub para validar os CTAs oficiais, semântica, design responsivo, redução de movimento, URLs e preservação dos módulos anteriores. A alteração visual não inclui sistema de checkout nem captura automática de leads.
 
 
+## Estúdio 3D para Reels
+
+Em [Projetos](projetos/index.html), abra o [Estúdio 3D](projetos/estudio-3d/index.html) ou envie as cinco cenas do criador de roteiros para a animação da robozinha. O editor funciona no navegador e permite ajustar a duração à narração, rever cada quadro, salvar o projeto e exportar legendas, imagens e uma gravação de prévia. A voz fica no dispositivo.
+
+Para gerar o MP4 vertical de 1080 × 1920 a 30 fps, siga o [guia do renderizador local](scripts/reel-studio/README.md#estudio-3d). Consulte também o [padrão de revisão das cenas](creative/reels/PADRAO_QUALIDADE_W1_V2.md).
+
 ## Projetos e AI Lab (08/11/2026)
 
 A rota [`/projetos/`](projetos/index.html) reúne os projetos próprios da W1 Capital, demonstrações, inventário dos motores externos e uma ferramenta **local ao navegador** para gerar roteiros-base de reels (5 cenas) e carrosséis (6 slides), com opção de copiar/baixar TXT. Ela não aciona modelos pagos nem publica posts.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#230b19">
-<meta name="description" content="Projetos da W1 Capital, AI Lab, vídeos, reels e carrosséis. Explore nossos trabalhos e prepare um roteiro.">
+<meta name="description" content="Projetos da W1 Capital, AI Lab, vídeos, reels e carrosséis. Monte um roteiro ou anime a robozinha no Estúdio 3D.">
 <link rel="icon" href="../assets/w1-symbol.svg" type="image/svg+xml">
 <title>Projetos & AI Lab — W1 Capital</title>
 <style>
@@ -26,12 +26,39 @@ footer{border-top:1px solid #573448;color:#c8b2c0;padding:25px 0;font-size:13px}
 .poster-robot em{color:#fa5b20}.poster-voice{background:radial-gradient(ellipse at 70% 20%,#fb5683,transparent 55%),linear-gradient(135deg,#130a1c,#411026);color:#fff}.poster-voice em{color:#ff85aa}
 @media(max-width:650px){.reels-grid{grid-template-columns:1fr}.reel-poster{min-height:270px}.reel-poster strong{font-size:44px}}
 
+.showcase{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);align-items:center;gap:5%}
+.showcase h1{font-size:clamp(39px,5.35vw,70px)}
+.showcase .actions{align-items:center}.site-link{color:#f1cddd;font-size:14px;text-underline-offset:4px}
+.mini{width:min(100%,352px);justify-self:end;overflow:hidden;border-radius:24px;margin:0;box-shadow:0 18px 60px #13041059;background:#fff4e7;border:1px solid #fff5}
+.mini canvas{display:block;width:100%;height:auto}
+.mini figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 21px 14px;font-size:13px;font-weight:750;color:#492034}
+.mini button{font:inherit;color:#762141;background:transparent;border:none;padding:12px 0;cursor:pointer}
+.mini button:hover{text-decoration:underline}
+#animate[hidden]{display:none}
+@media(max-width:730px){.showcase{grid-template-columns:1fr;gap:36px}.mini{justify-self:center;width:min(100%,306px)}.showcase h1{font-size:clamp(38px,8vw,54px)}.showcase p{font-size:15px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="top"><div class="wrap"><a href="../" aria-label="Página inicial W1 Capital"><img src="../assets/w1-wordmark.svg" alt="W1 Capital"></a><nav aria-label="Navegação"><a href="../">Início</a><a href="../sites/">Sites</a><a href="../videos/">Vídeos</a><a href="../portfolio/?tab=projetos">Portfólio</a></nav></div></header>
-<div class="hero"><div class="wrap"><span class="eyebrow">W1 Capital / Criação e tecnologia</span><h1>Projetos reais.<br><em>Ideias em movimento.</em></h1><p>Nosso AI Lab organiza vídeos, carrosséis e demonstrações da W1 Capital e do LexisPredict. Motores externos complementam o estúdio; não substituem provas reais dos produtos.</p><div class="actions"><a class="button" href="#planejamento">Preparar roteiro</a><a class="button outline" href="../sites/">Ver demonstrações de sites</a></div></div></div>
+<div class="hero">
+  <div class="wrap showcase">
+    <div>
+      <span class="eyebrow">W1 Capital / Projetos e AI Lab</span>
+      <h1>Projetos reais.<br><em>Ideias em movimento.</em></h1>
+      <p>Anime a robozinha da W1 no navegador. Escreva as falas de cada cena, adicione sua voz e ajuste os cortes antes de gravar um Reel vertical.</p>
+      <div class="actions">
+        <a class="button" href="./estudio-3d/">Abrir Estúdio 3D ↗</a>
+        <a class="button outline" href="#planejamento">Preparar roteiro</a>
+        <a class="site-link" href="../sites/">Ver demonstrações de sites</a>
+      </div>
+    </div>
+    <figure class="mini">
+      <a href="./estudio-3d/"><canvas id="miniatura" width="432" height="476" aria-label="Editar a animação da robozinha com um envelope laranja no Estúdio 3D"></canvas></a>
+      <figcaption><button id="ver-cena" type="button" hidden>▶ Ver animação</button><span>5 cenas · 10 s</span></figcaption>
+    </figure>
+  </div>
+</div>
 <main id="conteudo"><div class="wrap">
 <section id="projetos"><span class="eyebrow">Portfólio da operação</span><h2>O que estamos construindo</h2><p class="lead">Projetos próprios e demonstrações, separados dos recursos de terceiros utilizados na produção.</p><div class="grid">
 <article class="card"><span class="tag">CRM · Treinamento e implantação</span><h3>ProjectW1SC · CRM</h3><p>CRM operacional com nove áreas. Explore o sistema, siga a trilha de treinamento e copie o prompt para criar uma instalação independente no seu GitHub, Supabase e Vercel.</p><a href="./projectw1sc/">Abrir kit de projetos e implantação</a></article>
@@ -81,11 +108,12 @@ footer{border-top:1px solid #573448;color:#c8b2c0;padding:25px 0;font-size:13px}
 <article class="card"><span class="tag">Análise externa de ganchos</span><h3>Virality Predictor</h3><p>Preparamos trechos de até 15 segundos para avaliar atenção e retenção antes de publicar. Pontuações exigem análise real no serviço Higgsfield; não garantem viralização.</p><a href="./HIGGSFIELD_VIRALITY_PREDICTOR_20261109.md">Ler o método W1</a></article>
 </div></section>
 <section id="planejamento" class="lab"><span class="eyebrow">Ferramenta leve / Sem IA paga</span><h2>Criador de roteiro-base</h2><p class="lead">Prepare uma sequência de cenas editável no próprio navegador. Nenhum dado é enviado a servidores.</p>
-<form id="brief-form"><div class="controls"><label for="brand">Marca<select id="brand" name="brand"><option value="w1">W1 Capital</option><option value="lexis">LexisPredict</option></select></label><label for="format">Formato<select id="format" name="format"><option value="reel">Reel · 9:16</option><option value="carrossel">Carrossel · 4:5</option></select></label><label for="topic">Assunto real<input id="topic" name="topic" minlength="3" maxlength="180" required placeholder="Ex.: um site antigo que não gera contatos"></label></div><div class="actions"><button class="button" type="submit">Montar roteiro</button><button class="button outline" id="copy" type="button" disabled>Copiar</button><button class="button outline" id="download" type="button" disabled>Baixar TXT</button></div><p id="error" class="error" role="alert" aria-live="polite"></p></form>
+<form id="brief-form"><div class="controls"><label for="brand">Marca<select id="brand" name="brand"><option value="w1">W1 Capital</option><option value="lexis">LexisPredict</option></select></label><label for="format">Formato<select id="format" name="format"><option value="reel">Reel · 9:16</option><option value="carrossel">Carrossel · 4:5</option></select></label><label for="topic">Assunto real<input id="topic" name="topic" minlength="3" maxlength="180" required placeholder="Ex.: um site antigo que não gera contatos"></label></div><div class="actions"><button class="button" type="submit">Montar roteiro</button><button class="button outline" id="copy" type="button" disabled>Copiar</button><button class="button outline" id="download" type="button" disabled>Baixar TXT</button><button id="animate" class="button" type="button" hidden>Levar ao Estúdio 3D ↗</button></div><p id="error" class="error" role="alert" aria-live="polite"></p></form>
 <div id="output" hidden aria-live="polite"><h3 id="output-title"></h3><div class="scenes" id="scenes"></div><p class="fine">Roteiro para revisão: mídia própria, prova real, trilha licenciada, voz natural e legenda. Não gera MP4 automaticamente.</p></div>
 <div class="small-links"><a href="https://github.com/W1CAPITAL/SITE/tree/main/scripts/reel-studio">Documentação do Reel Studio</a><a href="../portfolio/?tab=projetos">Projetos no portfólio profissional</a></div>
 </section>
 </div></main>
 <footer><div class="wrap">W1 Capital · Projetos e AI Lab <a href="../">Página inicial</a><a href="../explorar/">Mapa do site</a><a href="mailto:corporacaow1capital@gmail.com">Contato</a></div></footer>
 <script type="module" src="./app.mjs"></script>
+<script type="module" src="./vitrine-3d.mjs"></script>
 </body></html>

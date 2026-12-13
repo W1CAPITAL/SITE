@@ -80,3 +80,14 @@ Marcar cada dimensão como `PASSOU`, `AJUSTAR` ou `FALHOU`:
 - Projeto AI Lab/Reel Studio: `scripts/creative-lab/README.md`.
 - Aba Projetos: preservar `/portfolio/?tab=projetos`.
 - Não versionar vídeo, screenshot e voz de referência privados em repositório público.
+
+## Revisão de animação 3D · 13/12/2026
+
+Aprendizados da Corrida do Ouro aplicáveis a novas produções. Mantenha os arquivos de referência, a trilha e os projetos de clientes em área privada.
+
+- **Marque as ações por quadro.** Faça uma lista com início, contato, reação e saída de cada ação. Na virada de um cartão, por exemplo, a mão toca a borda antes de o cartão girar. Reveja o quadro anterior e o seguinte ao contato.
+- **Preserve o volume.** Modele as peças com profundidade, articulações e oclusão. Mãos permanecem junto do objeto segurado. Os pés se apoiam no piso, com sombra de contato e deslocamento coerente. Olhos e antena acompanham a atenção da personagem.
+- **Use a faixa aprovada como relógio.** A 30 fps, arredonde a duração em quadros para cima e distribua os cortes conforme a fala. Ajuste pausas e reações na última cena até cobrir a última sílaba. Evite cortar a voz ou prolongar o último quadro estático. Compare a duração dos fluxos de áudio e vídeo após a exportação.
+- **Separe texto e imagem.** Exporte uma versão limpa quando houver adaptação de idioma. Revise quebras, acentos e margens no celular. Rótulos devem acompanhar o objeto certo sem cobrir rosto, mãos ou a ação principal.
+- **Confira o resultado em duas passagens.** Use uma folha de cenas para comparar enquadramento, continuidade e leitura. Depois assista ao MP4 completo com som na velocidade normal. Verifique início, fim, contatos rápidos, sincronismo e ausência de quadros congelados ou faltantes.
+- **Guarde o projeto reutilizável.** Registre tempos, paleta, textos, versões e formato junto da entrega. O [Estúdio 3D](../../scripts/reel-studio/README.md#estudio-3d) reaproveita a mesma cena na prévia e na exportação quadro a quadro. No material comercial, indique quando a cena é ilustrativa e use imagens reais para comprovar recursos do produto.

@@ -1,6 +1,36 @@
 # W1 Reel Studio — Open-Higgsfield, Genjutsu e VoiceStudio
 
-Editor original da W1 para Reels com **vídeos em movimento**, cortes de ritmo real, legendas feitas na edição, narração aprovada e música com volume reduzido automaticamente durante a fala. Node.js 22 + FFmpeg (libass e libx264). Nenhuma dependência npm. Não copia os códigos ou modelos dos projetos citados.
+Editor original da W1 para Reels com **vídeos em movimento**, cortes de ritmo real, legendas feitas na edição, narração aprovada e música com volume reduzido automaticamente durante a fala. Node.js 22 + FFmpeg (libass e libx264). O editor de clipes funciona sem dependências npm. Não copia os códigos ou modelos dos projetos citados.
+
+<a id="estudio-3d"></a>
+
+## Estúdio 3D da W1
+
+Abra [o editor](../../projetos/estudio-3d/index.html) com um servidor HTTP estático na raiz do repositório. Para testar no próprio computador, execute `python -m http.server 8080 --bind 127.0.0.1` e abra [o estúdio local](http://127.0.0.1:8080/projetos/estudio-3d/). Nenhum serviço de IA ou chave é necessário.
+
+1. Comece com o exemplo de 10 segundos ou entre por **Projetos → Preparar roteiro → Reel → Levar ao Estúdio 3D**. A transferência usa o fragmento local do endereço, apagado na abertura. A animação da personagem segue cinco gestos predefinidos. Revise as frases do roteiro antes de exportar.
+2. Selecione cada cena, escreva até 52 caracteres e escolha a cor. Mude a duração sem áudio ou adicione um arquivo autorizado de 2,5 a 60 s, até 25 MB. A duração total acompanha o áudio. Ajuste as divisões entre cenas para acertar cada fala. O editor não faz transcrição ou leitura labial.
+3. Revise a faixa, avance um quadro por vez e use as guias de margem. Em **Outras opções**, baixe um quadro em 1080 × 1920, a folha das cinco cenas em PNG ou as legendas SRT. O SRT usa os textos mesmo quando estão ocultos no vídeo.
+4. **Gravar prévia** usa MediaRecorder em tempo real, 540 × 960, com MP4 ou WebM conforme o dispositivo. Mantenha a aba em primeiro plano. Aparelhos lentos podem pular quadros. **Salvar projeto** gera um JSON sem a gravação de voz. Ao reabrir, selecione novamente o mesmo áudio.
+
+### MP4 vertical em Full HD
+
+Para renderizar cada quadro com o mesmo código de cena, use Node.js 22+, FFmpeg e FFprobe com libx264. A única dependência extra é o canvas local. Execute na raiz do repositório. Coloque o JSON e a faixa original em `scripts/reel-studio/private/`, pasta ignorada pelo Git.
+
+```sh
+npm install --prefix ./scripts/reel-studio --no-save --no-package-lock @napi-rs/canvas@0.1.100
+node scripts/reel-studio/render-3d.mjs scripts/reel-studio/private/w1-3d.json scripts/reel-studio/private/reel.mp4 scripts/reel-studio/private/voz.wav
+```
+
+Omita o último argumento para um vídeo silencioso. Use um nome de saída novo. A ferramenta verifica a duração da faixa, as dimensões, a taxa de 30 fps e a contagem de quadros do H.264. Fontes disponíveis no sistema podem mudar a quebra das linhas. Para evitar diferenças na duração decodificada, prefira WAV.
+
+Ao usar o MP4 como ilustração no editor de clipes, marque a tomada com `"kind":"generated"`, `"provider":"w1-3d"` e `"fullClipReviewed":true` após assistir ao vídeo inteiro. Identifique a animação como ilustrativa na legenda. Mantenha capturas reais na etapa de demonstração do produto.
+
+### Teste
+
+```sh
+node --test projetos/*.test.mjs scripts/reel-studio/studio.test.mjs
+```
 
 ## Repositórios auditados e uso
 
