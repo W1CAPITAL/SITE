@@ -31,6 +31,11 @@ jobs:
           out=pathlib.Path('out')
           torch.set_num_threads(4)
           torch.manual_seed(251); random.seed(251); np.random.seed(251)
+          original_load=torch.load
+          def cpu_load(*args,**kwargs):
+              kwargs.setdefault('map_location','cpu')
+              return original_load(*args,**kwargs)
+          torch.load=cpu_load
           model=ChatterboxMultilingualTTS.from_pretrained(device='cpu')
           lines=[
             (0, "Seis da tarde. Eu só queria voltar pra casa.", .47),
@@ -39,16 +44,15 @@ jobs:
             (6, "As luzes piscaram. Todo mundo parou.", .55),
             (8, "Um ônibus avançou o sinal. A rua virou um caos.", .70),
             (10, "Vi alguém cair. E levantar de um jeito errado.", .72),
-            (12, "As notícias cortaram. Ninguém sabia o que tava acontecendo.", .59),
-            (14, "O elevador travou. Tínhamos que descer pela escada.", .62),
-            (16, "Cheiro de fumaça. Sirenes por todos os lados.", .65),
-            (18, "Eles corriam atrás da gente. Não era uma briga.", .83),
-            (20, "Eu só corri. Me escondi atrás de um ônibus.", .72),
-            (22, "Um holofote varreu a rua. Meu celular tocou.", .57),
-            (24, "Era minha mãe. Mas só ouvi uma respiração.", .52),
-            (26, "O metrô tava fechado. E a cidade, apagando.", .58),
-            (28, "Nono andar. Sem luz. Alguém batia na minha porta.", .73),
-            (30, "Era a voz dela. Mas ela já tava lá dentro.", .72),
+            (12, "Ninguém tinha respostas. O elevador travou.", .59),
+            (14, "A escada era a única saída. Lá fora, cheiro de fumaça.", .62),
+            (16, "Sirenes. Eles corriam atrás da gente.", .65),
+            (18, "Não era uma briga. Eu só corri.", .83),
+            (20, "Me escondi atrás de um ônibus. Um holofote varreu a rua.", .72),
+            (22, "Meu celular tocou. Era minha mãe.", .57),
+            (24, "Só ouvi uma respiração. O metrô estava fechado.", .52),
+            (26, "Nono andar. Sem luz. Alguém batia na minha porta.", .58),
+            (28, "Era a voz dela. Mas ela já tava lá dentro.", .73),
           ]
           timings=[]
           for i,text,emotion in lines:
