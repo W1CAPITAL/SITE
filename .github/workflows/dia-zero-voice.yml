@@ -1,0 +1,77 @@
+name: Dia Zero - voice performance
+on:
+  push:
+    branches: [studio/dia-zero-motion-comic-20261213]
+    paths: ['.github/workflows/dia-zero-voice.yml']
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech model
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+          python -m pip install chatterbox-tts==0.1.6 soundfile
+      - name: Generate original acting takes in Portuguese
+        run: |
+          mkdir -p out
+          cat > voice.py <<'PY'
+          import torch, torchaudio, json, pathlib, random, numpy as np
+          from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+          out=pathlib.Path('out')
+          torch.set_num_threads(4)
+          torch.manual_seed(251); random.seed(251); np.random.seed(251)
+          model=ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+          lines=[
+            (0, "Seis da tarde. Eu só queria voltar pra casa.", .47),
+            (2, "Meu celular vibrou. Não saia do prédio.", .63),
+            (4, "Achei que fosse um teste. Até ouvir o estrondo.", .72),
+            (6, "As luzes piscaram. Todo mundo parou.", .55),
+            (8, "Um ônibus avançou o sinal. A rua virou um caos.", .70),
+            (10, "Vi alguém cair. E levantar de um jeito errado.", .72),
+            (12, "As notícias cortaram. Ninguém sabia o que tava acontecendo.", .59),
+            (14, "O elevador travou. Tínhamos que descer pela escada.", .62),
+            (16, "Cheiro de fumaça. Sirenes por todos os lados.", .65),
+            (18, "Eles corriam atrás da gente. Não era uma briga.", .83),
+            (20, "Eu só corri. Me escondi atrás de um ônibus.", .72),
+            (22, "Um holofote varreu a rua. Meu celular tocou.", .57),
+            (24, "Era minha mãe. Mas só ouvi uma respiração.", .52),
+            (26, "O metrô tava fechado. E a cidade, apagando.", .58),
+            (28, "Nono andar. Sem luz. Alguém batia na minha porta.", .73),
+            (30, "Era a voz dela. Mas ela já tava lá dentro.", .72),
+          ]
+          timings=[]
+          for i,text,emotion in lines:
+              with torch.inference_mode():
+                  a=model.generate(text,language_id='pt',exaggeration=emotion,cfg_weight=.32,temperature=.75)
+              a=a.detach().cpu()
+              assert a.numel()>model.sr*.5 and torch.isfinite(a).all()
+              peak=float(a.abs().max())
+              assert peak>.005
+              a=a*(min(.87/peak,1.5))
+              file=f'{i:02d}.wav'
+              torchaudio.save(str(out/file),a,model.sr)
+              sec=a.shape[-1]/model.sr
+              timings.append(dict(shot=i,text=text,seconds=sec,filename=file))
+              (out/'timings.json').write_text(json.dumps(timings,ensure_ascii=False,indent=2))
+              print(i,round(sec,2),flush=True)
+          PY
+          python -u voice.py
+      - name: Save audio takes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dia-zero-chatterbox-takes
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
