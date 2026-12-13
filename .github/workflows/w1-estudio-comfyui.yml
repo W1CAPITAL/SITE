@@ -1,0 +1,21 @@
+name: W1 Estudio Livre - ComfyUI bridge checks
+on:
+  pull_request:
+    paths:
+      - 'projetos/estudio-livre/**'
+      - 'projetos/estudio-livre.test.mjs'
+      - 'scripts/estudio-livre/**'
+      - '.github/workflows/w1-estudio-comfyui.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check projetos/estudio-livre/comfy-ui.mjs
+      - run: node --test projetos/estudio-livre.test.mjs projetos/estudio-livre/comfy.test.mjs

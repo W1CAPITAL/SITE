@@ -105,3 +105,14 @@ test('HTML portátil contém todos os controles e é um módulo válido',async()
   assert.doesNotMatch(code,/speechSynthesis|innerHTML\s*=|eval\s*\(/);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
+
+test('painel ComfyUI existe na versão web e não quebra o HTML portátil',async()=>{
+ const source=await readFile(new URL('./estudio-livre/index.html',import.meta.url),'utf8');
+ assert.ok(source.includes('href="./comfy.html"'));
+ const dir=await mkdtemp(join(tmpdir(),'w1-comfy-portatil-'));
+ try{
+  execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/estudio-livre/portatil.mjs',import.meta.url)),dir]);
+  const html=await readFile(join(dir,'Estudio-Livre-W1.html'),'utf8');
+  assert.ok(!html.includes('href="./comfy.html"'));
+ }finally{await rm(dir,{recursive:true,force:true})}
+});
