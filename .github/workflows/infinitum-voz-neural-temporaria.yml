@@ -1,0 +1,99 @@
+name: Infinitum - nova voz neural local
+on:
+  push:
+    branches: [studio/infinitum-voz-neural-20261213]
+permissions:
+  contents: read
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1
+          npx playwright install chromium
+      - name: Gerar voz no motor original W1 (Kokoro)
+        run: |
+          mkdir -p out/infinitum-voz
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/w1-voice-http.log 2>&1 &
+          sleep 1
+          cat > gerar-voz.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+          const out='out/infinitum-voz/';
+          const p={titulo:'Infinitum',marca:'W1 Capital',cenas:[
+            {tipo:'mensagem',titulo:'Ana',fala:'Doutor, preciso cobrar de novo pra saber do meu processo?',voz:'pf_dora',pausa:300},
+            {tipo:'caos',titulo:'Mais uma cobrança?',fala:'Se a resposta está espalhada em conversas, planilhas e sistemas, o atendimento vira uma corrida.',itens:['WhatsApp','Planilhas','Processos'],pausa:200},
+            {tipo:'impacto',titulo:'A confiança também espera.',fala:'E, enquanto você procura, alguém fica esperando.',pausa:260},
+            {tipo:'mascote',titulo:'Conheça o Infinitum.',fala:'É por isso que a W1 Capital criou o Infinitum.',leitura:'É por isso que a dáblio um Capital criou o Infinítum.',pausa:220},
+            {tipo:'ficha',titulo:'A ficha da Ana',fala:'Em uma ficha, confira o processo, os andamentos e o histórico de atendimento.',itens:['Processo vinculado','Último andamento','Histórico de atendimento'],pausa:160},
+            {tipo:'acao',titulo:'Organize o próximo passo',fala:'Responda com contexto e programe o próximo retorno.',itens:['Próximo retorno','Agendar','Retorno agendado'],pausa:220},
+            {tipo:'celular',titulo:'Ana',fala:'Oi, Ana! Já conferi o seu processo. Vamos conversar?',pausa:260},
+            {tipo:'impacto',titulo:'Desta vez, você chamou.',fala:'Não foi ela que cobrou. Foi você que chamou primeiro.',pausa:280},
+            {tipo:'fim',titulo:'Infinitum',fala:'Infinitum. Organize sua operação. Peça uma demonstração à W1 Capital.',leitura:'Infinítum. Organize sua operação. Peça uma demonstração à dáblio um Capital.',itens:['Peça uma demonstração'],pausa:650}
+          ]};
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          try{
+            const page=await browser.newPage();
+            page.on('console',msg=>console.log(msg.text()));
+            page.on('pageerror',e=>console.error(e.message));
+            await page.goto('http://127.0.0.1:8765/projetos/estudio-livre/voz.mjs');
+            await page.evaluate(async p=>{
+              const [{createSpeaker},{parse,pace},{master,timeline,mix,wav,captions},{archive}]=await Promise.all([
+                import('/projetos/estudio-livre/voz.mjs'),import('/projetos/estudio-livre/projeto.mjs'),import('/projetos/estudio-livre/som.mjs'),import('/projetos/estudio-livre/arquivo.mjs')]);
+              const project=parse(p), config={narrator:'pm_alex',speed:101,portrait:false,subs:true,music:true};
+              const speaker=createSpeaker(msg=>console.log(msg)), takes=[];
+              try{
+                for(const [i,s] of project.cenas.entries()){
+                  const clip=master(await speaker.speak(s.leitura||s.fala,s.voz||config.narrator,pace(s,config.speed/100),AbortSignal.timeout(180000)));
+                  console.log('Cena '+(i+1)+': '+(clip.length/24000).toFixed(3)+' s');
+                  takes.push(clip);
+                }
+              } finally {speaker.close()}
+              const plan=timeline(project,takes);
+              function b64(bytes){let s='';const u=new Uint8Array(bytes);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)}
+              window.result={voice:b64(wav(mix(plan,false))),mixed:b64(wav(mix(plan,true))),project:archive(project,takes,config),srt:captions(plan),script:JSON.stringify(project,null,2),frames:plan.frames,seconds:plan.samples/24000};
+            },p);
+            const r=await page.evaluate(()=>window.result);
+            await writeFile(out+'Infinitum_Nova_Voz.wav',Buffer.from(r.voice,'base64'));
+            await writeFile(out+'Infinitum_Nova_Voz_Trilha.wav',Buffer.from(r.mixed,'base64'));
+            await writeFile(out+'Infinitum_Horizontal.w1',r.project);
+            await writeFile(out+'Infinitum.srt',r.srt);
+            await writeFile(out+'roteiro.json',r.script);
+            await writeFile(out+'validacao.json',JSON.stringify({engine:'Kokoro 82M ONNX, W1 voz.mjs',voices:['pf_dora','pm_alex'],frames:r.frames,seconds:r.seconds,portrait:false,originalAudioReused:false},null,2));
+            console.log('NARRACAO GERADA: '+r.seconds+' segundos');
+          }finally{await browser.close()}
+          JS
+          node gerar-voz.mjs
+      - name: Conferir arquivos WAV e projeto
+        run: |
+          python3 - <<'PY'
+          import wave, json, pathlib, array
+          p=pathlib.Path('out/infinitum-voz')
+          v=json.loads((p/'validacao.json').read_text())
+          for f in p.glob('*.wav'):
+              with wave.open(str(f)) as w:
+                  assert w.getframerate()==24000 and w.getnchannels()==1
+                  assert w.getnframes()==v['frames']*800
+                  samples=array.array('h',w.readframes(w.getnframes()))
+                  assert max(map(abs,samples))>1000
+                  print(f.name,w.getnframes()/w.getframerate(),'seconds')
+          project=json.loads((p/'Infinitum_Horizontal.w1').read_text())
+          assert project['format']=='w1-livre-1' and not project['config']['portrait']
+          assert all(project['takes'])
+          print('Validacao aprovada',v)
+          PY
+          if command -v ffmpeg >/dev/null; then
+            ffmpeg -v error -y -i out/infinitum-voz/Infinitum_Nova_Voz.wav -codec:a libmp3lame -b:a 192k out/infinitum-voz/Infinitum_Nova_Voz.mp3
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: infinitum-nova-voz-neural
+          path: out/infinitum-voz/
+          retention-days: 7
+          if-no-files-found: error
