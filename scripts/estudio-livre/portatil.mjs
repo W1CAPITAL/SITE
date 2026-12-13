@@ -12,7 +12,7 @@ if(samples){
  code=code.replace('const sampleAudio=null;',()=> 'const sampleAudio='+JSON.stringify(tracks)+';');
 }
 const css=await read('estudio.css');
-const html=(await read('index.html')).replace('<link rel="stylesheet" href="./estudio.css">',()=>'<style>'+css+'</style>')
+const html=(await read('index.html')).replace(/<!-- COMFY_PANEL_START -->[\s\S]*?<!-- COMFY_PANEL_END -->/,'').replace('<link rel="stylesheet" href="./estudio.css">',()=>'<style>'+css+'</style>')
  .replace('<script type="module" src="./app.mjs"></script>',()=>'<script type="module">\n'+code+'\n</script>');
 await writeFile(resolve(out,'Estudio-Livre-W1.html'),html);
 await writeFile(resolve(out,'Prompt-W1.txt'),prompt);

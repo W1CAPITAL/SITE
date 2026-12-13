@@ -36,3 +36,13 @@ O site estático serve [a página](../../projetos/estudio-livre/index.html) e os
 - `node scripts/estudio-livre/portatil.mjs .` cria o HTML e o prompt. Para incluir o áudio de demonstração, passe como segundo argumento uma pasta com um MP3 por cena numerado a partir de 0. Não empacote dados reais de atendimento.
 - O mascote é uma malha 3D original com profundidade, reflexos, pelo, mãos e expressões. O WebAssembly já está no repositório. Só para modificar o renderizador, instale ziglang 0.13.0 no ambiente Python de desenvolvimento e execute `sh scripts/estudio-livre/compilar.sh`. O script gera o módulo de bytes a partir de mascote.cpp.
 - O empacotamento usa mp4-muxer 5.2.2 ou webm-muxer 5.1.4. Os módulos e pesos externos conservam suas respectivas licenças. O mapeamento de símbolos em voz.mjs segue o tokenizer do modelo com licença Apache 2.0.
+
+
+## Movimento generativo (opcional)
+Abra [o painel ComfyUI](../../projetos/estudio-livre/comfy.html) na versão web do Estúdio Livre. Ele usa a API HTTP de um ComfyUI que você já instalou no seu computador, exclusivamente em loopback. O painel não instala modelos ou extensões, não fornece GPU e não é incluído no HTML portátil.
+
+- [ComfyUI](https://github.com/Comfy-Org/ComfyUI): motor e API de geração. Execute localmente com `python main.py --listen 127.0.0.1 --offline --enable-cors-header ORIGEM_DO_SITE`. Use a origem exata da página; não abra CORS para todos nem exponha portas ou túneis.
+- [Wan 2.2 Animate no Kaggle](https://github.com/kelvinweijun/wan-2.2-animate-comfyui-kaggle): referência externa de instalação e workflow API com entradas de imagem e vídeo-guia. O notebook recomenda duas GPUs T4 de 16 GB. Disponibilidade de GPU e modelos não é garantida.
+- Baixe e revise um workflow API confiável (não o JSON visual). Carregue as referências autorizadas, selecione os nós de entrada e, se necessário, o nó de texto positivo. Confirme explicitamente a execução. Consulte a fila e abra o MP4 retornado. A montagem e a voz são etapas separadas.
+- `--offline` desativa nós comerciais do núcleo, não garante que extensões sejam seguras. O navegador pode exigir permissão de rede local e CORS. Em caso de bloqueio, use o ComfyUI diretamente; não reduza proteções de rede.
+- Testes do cliente: `node --test projetos/estudio-livre/comfy.test.mjs`. Testes com respostas simuladas não comprovam inferência Wan nem compatibilidade de todos os custom nodes.
