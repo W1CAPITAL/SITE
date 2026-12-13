@@ -1,0 +1,61 @@
+name: muse-separar-musica
+# Extrai SÓ a música (ou só a voz) de um vídeo/áudio do repo, com Demucs.
+# Baixe o artifact "audio-separado" (musica.wav / voz.wav).
+on:
+  workflow_dispatch:
+    inputs:
+      arquivo:
+        description: "Caminho do vídeo/áudio no repo (ex.: muse/exemplo/video.mp4)"
+        required: true
+      so:
+        description: "O que extrair"
+        required: false
+        type: choice
+        options: [musica, voz, ambos]
+        default: musica
+      nightcore:
+        description: "Aplicar nightcore na música separada"
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  separar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cache do modelo Demucs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/torch
+          key: muse-demucs-htdemucs-v1
+      - name: Instalar Demucs
+        run: pip install demucs
+      - name: Separar as trilhas
+        env:
+          ARQUIVO: ${{ inputs.arquivo }}
+          SO: ${{ inputs.so }}
+          NIGHTCORE: ${{ inputs.nightcore }}
+        run: |
+          EXTRA=""
+          if [ "$NIGHTCORE" = "true" ]; then EXTRA="--nightcore"; fi
+          python muse/ferramentas/separar_audio.py --entrada "$ARQUIVO" \
+            --so "$SO" --saida-dir saida $EXTRA
+      - name: Conferir as trilhas
+        run: |
+          for f in saida/*.wav; do
+            echo "$f"; ffprobe -v error -show_entries format=duration "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-separado
+          path: |
+            saida/musica.wav
+            saida/voz.wav
+          if-no-files-found: ignore

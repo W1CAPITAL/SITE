@@ -1,0 +1,14 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: Padrao,Noto Sans Black,64,&H00FFFFFF,&H00000000,1,5,2,2,60,60,240
+
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.30,0:00:03.01,Padrao,Você ainda controla prazo em planilha?
+Dialogue: 0,0:00:03.61,0:00:06.61,Padrao,Um prazo esquecido pode custar um cliente.
+Dialogue: 0,0:00:07.21,0:00:09.36,Padrao,Organize hoje. Respire amanhã.

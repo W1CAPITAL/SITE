@@ -1,0 +1,2 @@
+# Nightcore / rock / pitch
+Nightcore: atempo=1.25 + pitch +2 semitons via rubberband (preserva voz); nunca asetrate que destrói vocal. Rock masculino: pitch -5 semitons formante deslocado + guitarra power chords/bateria sintetizadas ~10dB abaixo da voz. Subliminal: afirmações pt-BR a 0.03 com lowpass+eco, personagem sem falar. Nightcore reduz detecção, não garante ausência de claim. Script: ferramentas/audio_fx.py.

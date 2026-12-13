@@ -1,0 +1,27 @@
+name: muse-gerar-voz
+on:
+  workflow_dispatch:
+    inputs:
+      texto:
+        description: "Texto para narrar"
+        required: true
+      voz:
+        description: "Voz edge-tts"
+        required: false
+        default: "pt-BR-AntonioNeural"
+permissions:
+  contents: read
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install edge-tts
+      - name: Gerar voz
+        env:
+          VOZ: ${{ inputs.voz }}
+          TEXTO: ${{ inputs.texto }}
+        run: edge-tts --voice "$VOZ" --text "$TEXTO" --write-media voz.mp3
+      - uses: actions/upload-artifact@v4
+        with: { name: voz, path: voz.mp3 }

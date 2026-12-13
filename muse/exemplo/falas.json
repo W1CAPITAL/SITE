@@ -1,0 +1,20 @@
+[
+  {
+    "texto": "Você ainda controla prazo em planilha?",
+    "inicio": 0.3,
+    "fim": 3.014,
+    "origem": "fallback (tom, sem voz)"
+  },
+  {
+    "texto": "Um prazo esquecido pode custar um cliente.",
+    "inicio": 3.614,
+    "fim": 6.614,
+    "origem": "fallback (tom, sem voz)"
+  },
+  {
+    "texto": "Organize hoje. Respire amanhã.",
+    "inicio": 7.214,
+    "fim": 9.357,
+    "origem": "fallback (tom, sem voz)"
+  }
+]

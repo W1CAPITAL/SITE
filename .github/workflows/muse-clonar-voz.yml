@@ -1,0 +1,65 @@
+name: muse-clonar-voz
+# Clona a voz da referência (F5-TTS, grátis) e gera a fala do texto.
+# Em CPU é lento: roteiro curto primeiro. Baixe o artifact "voz-clonada".
+on:
+  workflow_dispatch:
+    inputs:
+      texto:
+        description: "Texto que a voz clonada vai falar"
+        required: true
+      referencia:
+        description: "Caminho de uma referência limpa e autorizada em muse/exemplos/voz-referencia/"
+        required: true
+      autorizada:
+        description: "Confirmo que possuo autorização para usar e clonar esta voz"
+        type: boolean
+        required: true
+        default: false
+      ref_texto:
+        description: "Transcrição da referência (vazio = transcrever com Whisper)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  clonar:
+    if: ${{ inputs.autorizada == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Cache dos modelos (F5-TTS + Whisper)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: muse-f5tts-whisper-v1
+      - name: Instalar F5-TTS e Whisper
+        run: pip install f5-tts faster-whisper
+      - name: Clonar a voz e gerar a fala
+        env:
+          TEXTO: ${{ inputs.texto }}
+          REF: ${{ inputs.referencia }}
+          REF_TEXTO: ${{ inputs.ref_texto }}
+        run: |
+          REF=$(realpath -e -- "$REF")
+          case "$REF" in
+            "$GITHUB_WORKSPACE"/muse/exemplos/voz-referencia/*) ;;
+            *) echo "Referência fora da pasta autorizada"; exit 1 ;;
+          esac
+          test -f "$REF"
+          if [ -n "$REF_TEXTO" ]; then
+            python muse/ferramentas/clonar_voz.py --ref "$REF" \
+              --ref-texto "$REF_TEXTO" --texto "$TEXTO" \
+              --saida voz-clonada.wav
+          else
+            python muse/ferramentas/clonar_voz.py --ref "$REF" \
+              --texto "$TEXTO" --saida voz-clonada.wav
+          fi
+      - name: Conferir o áudio gerado
+        run: ffprobe -v error -show_entries format=duration voz-clonada.wav
+      - uses: actions/upload-artifact@v4
+        with: { name: voz-clonada, path: voz-clonada.wav }

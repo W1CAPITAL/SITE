@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+/exemplo/*.wav
+/exemplo/*.mp3
+/exemplo/*.mp4
+/exemplo/*.png
+/_clone_tmp/
+/_conversao_tmp/
