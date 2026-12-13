@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241222">
+<title>Estúdio Livre · W1 Capital</title>
+<link rel="stylesheet" href="./estudio.css">
+</head>
+<body>
+<header><div class="wrap"><div class="identity"><b class="symbol">W<span>1</span></b><b>Estúdio Livre</b></div><span class="local">No seu dispositivo</span></div></header>
+<main class="wrap">
+<div class="heading"><div><p class="eyebrow">W1 CAPITAL &nbsp; / &nbsp; ESTÚDIO 3D</p><h1>Do roteiro à <i>cena.</i></h1></div><p>O chat escreve. Você escolhe a voz, revisa as cenas e baixa o vídeo aqui.</p></div>
+<section class="start">
+ <div><b>Comece no chat comum</b><p>Copie as instruções, acrescente seu tema no chat e cole a resposta aqui.</p></div>
+ <div class="actions"><button id="copy">Copiar prompt</button><button id="paste" class="primary">Colar roteiro</button></div>
+</section>
+<div hidden id="drawer" class="panel">
+<label for="json">Roteiro do chat ou projeto salvo</label><textarea id="json" rows="6" spellcheck="false" placeholder="Cole a resposta em JSON"></textarea>
+<div class="actions"><button class="primary" id="apply">Abrir roteiro</button><button id="open">Abrir arquivo</button><input hidden type="file" id="file" accept=".json,.w1,application/json"><button id="close">Fechar</button></div>
+<small>Ao abrir, você substitui a edição atual. Salve seu projeto se quiser voltar a ele.</small></div>
+<div class="studio">
+ <section class="monitor panel">
+  <div class="bar"><h2 id="name">Infinitum</h2><select id="format" aria-label="Formato"><option value="v">9:16 · Reels</option><option value="h">16:9 · Horizontal</option></select></div>
+  <div class="screen"><canvas id="canvas" width="540" height="960" aria-label="Prévia da animação"></canvas></div>
+  <div class="transport"><button id="play" aria-label="Reproduzir ou pausar">▶</button><input type="range" min="0" max="1" value="0" step="1" id="seek" aria-label="Quadro"><output id="clock">0:00</output></div>
+  <div class="bar toggles"><label><input type="checkbox" checked id="music"> Trilha e efeitos</label><label><input type="checkbox" checked id="subs"> Legendas</label></div>
+ </section>
+ <div class="controls">
+ <section class="panel">
+  <div class="bar"><h2>Cenas</h2><span class="counter" id="number"></span></div>
+  <div class="strip" id="strip" aria-label="Seleção de cena"></div>
+  <div class="two"><label>Plano<select id="kind"></select></label><label>Título da cena<input type="text" id="title" maxlength="40"></label></div>
+  <label id="details">Detalhes separados por |<input type="text" id="items" maxlength="84"></label>
+  <label>Fala e legenda<textarea id="line" maxlength="155" rows="2"></textarea></label>
+  <details><summary>Ajustar a pronúncia</summary><label>Como a voz deve ler<input id="reading" maxlength="175" placeholder="Ex. Dáblio um Capital"></label><small>Altera só a narração. Se editar a fala, a leitura volta ao padrão.</small></details>
+  <div class="actions small"><button id="add">＋ Cena</button><button id="remove">Remover</button><button id="up" aria-label="Mover para antes">←</button><button id="down" aria-label="Mover para depois">→</button></div>
+ </section>
+ <section class="panel voice">
+  <div class="bar"><h2>Voice Studio</h2><span class="counter" id="ready"></span></div>
+  <div class="two"><label>Narrador<select id="narrator"></select></label><label>Voz desta cena<select id="voice"></select></label></div>
+  <div class="two"><label>Ritmo <output id="speedLabel"></output><input type="range" id="speed" min="86" max="115" value="104"></label><label>Pausa após a fala <output id="pauseLabel"></output><input id="pause" type="range" min="80" max="1200" step="10"></label></div>
+  <div class="actions"><button id="listen">Ouvir cena</button><button id="take">Refazer voz da cena</button><button class="primary" id="generate">Gerar narração</button></div>
+  <p class="hint">A primeira geração baixa cerca de 110 MB. O Kokoro lê o texto no aparelho. Você pode mudar o ritmo ou gravar sua própria interpretação.</p>
+  <details><summary>Gravar, importar ou usar o VoiceStudio do PC</summary>
+   <p>Uma tomada de até 30 s para a cena selecionada. Use apenas vozes autorizadas.</p>
+   <div class="actions"><button id="record">Gravar fala</button><button id="upload">Importar áudio</button><input hidden id="sound" type="file" accept="audio/*"></div>
+   <label>Servidor local opcional<input id="address" value="http://127.0.0.1:8000" type="url"></label>
+   <div class="actions"><button id="profiles">Listar perfis</button><select id="profile" aria-label="Perfil do VoiceStudio"></select><button id="local">Usar na cena</button></div>
+   <small>O serviço local precisa permitir o acesso pelo navegador. Se ele bloquear, importe o WAV.</small>
+  </details>
+ </section>
+ </div>
+</div>
+<section class="panel delivery">
+ <div class="bar"><h2>Finalizar</h2><span class="counter">30 fps</span></div>
+ <div class="actions"><select id="quality" aria-label="Resolução"><option value="1080">Full HD · 1080p</option><option value="720" selected>HD · 720p</option><option value="540">Leve · 540p</option></select><button id="export" class="primary">Exportar vídeo</button><button id="voiceFile">Voz em WAV</button><button id="srt">Legendas SRT</button><button id="save">Salvar projeto</button></div>
+ <p class="hint">O projeto guarda as tomadas em um arquivo .w1. A exportação usa MP4 quando o navegador oferece H.264 e WebM nos demais navegadores compatíveis. Mantenha esta aba aberta.</p>
+ <a id="result" hidden download>Baixar vídeo</a>
+</section>
+<details class="panel"><summary>Editar marca e roteiro completo</summary><p>Faça uma cópia antes de alterar. As falas que continuam iguais preservam a voz.</p><div class="actions"><button id="edit">Editar JSON</button><button id="demo">Voltar ao exemplo</button><button id="script">Baixar roteiro</button></div></details>
+<footer>W1 Capital &nbsp; · &nbsp; Animação 3D e voz em português brasileiro &nbsp; · &nbsp; Nenhuma publicação automática</footer>
+</main>
+<div class="status"><div class="wrap"><span id="message" role="status">Preparando a prévia…</span><button id="cancel" hidden>Parar</button></div></div>
+<script type="module" src="./app.mjs"></script>
+</body></html>

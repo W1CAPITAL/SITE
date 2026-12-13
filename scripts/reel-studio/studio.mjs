@@ -88,24 +88,8 @@ export function makeAss(subtitles,duration){
  const head='[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Main,DejaVu Sans,59,&H00FFFFFF,&H00FFFFFF,&HCC140B17,&H8C160A12,1,0,0,0,100,100,0,0,3,12,0,2,72,72,290,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n';
  return head+subtitles.map(x=>{return 'Dialogue: 0,'+parseDuration(x.start)+','+parseDuration(x.end)+',Main,,0,0,0,,'+assEscape(x.text);}).join('\n')+'\n';
 }
-export function parseOrigin(s){const u=new URL(s);check(u.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(u.hostname)&&u.pathname==='/'&&!u.username&&!u.password&&!u.search&&!u.hash,'VoiceStudio exige localhost; não exponha uma API de voz pública');return u.origin;}
-export async function requestVoice({base,text,voice,fetcher=fetch}){
- const host=parseOrigin(base);check(typeof text==='string'&&text.length>=4&&text.length<=1500,'Roteiro de voz inválido');check(typeof voice==='string'&&/^[\p{L}0-9_-]{2,100}$/u.test(voice),'Voz inválida');
- const r=await fetcher(host+'/v1/audio/speech',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:'tts-1',input:text,voice,response_format:'wav',speed:1,language:'pt',instructions:'Português brasileiro natural, expressivo, com pausas humanas; sem entonação robótica.'}),redirect:'error',signal:AbortSignal.timeout(120000)});
- check(r.ok,'VoiceStudio HTTP '+r.status+'; confirme modelo/voz pt-BR instalada');
- check(/audio\/(wav|x-wav|wave|vnd.wave)|application\/octet-stream/i.test(r.headers.get('content-type')||''),'VoiceStudio não retornou WAV');
- const buf=await r.arrayBuffer();check(buf.byteLength>=4&&buf.byteLength<=35_000_000,'Narração inválida');return buf;
-}
-export async function listVoices({base,fetcher=fetch}){
- const host=parseOrigin(base);
- const r=await fetcher(host+'/v1/audio/voices',{method:'GET',redirect:'error',signal:AbortSignal.timeout(12000)});
- check(r.ok,'VoiceStudio não respondeu à consulta de vozes');
- const data=await r.json();
- const items=Array.isArray(data.voices)?data.voices:[];
- return items.filter(x=>x&&x.type==='profile'&&typeof x.voice_id==='string').map(x=>({
-  id:x.voice_id,name:String(x.name||x.voice_id),language:String(x.language||'')
- }));
-}
+import {parseOrigin,requestVoice,listVoices} from '../../projetos/estudio-livre/bridge.mjs';
+export {parseOrigin,requestVoice,listVoices};
 function exec(bin,args){return new Promise((resolve,reject)=>{const p=spawn(bin,args,{stdio:['ignore','pipe','pipe']});let out='',err='';p.stdout.on('data',b=>{if(out.length<2e6)out+=b});p.stderr.on('data',b=>{if(err.length<2e6)err+=b});p.on('error',reject);p.on('close',code=>code===0?resolve(out):reject(Error(bin+' falhou: '+err.slice(-1200))));});}
 export async function probe(file){const out=await exec('ffprobe',['-v','error','-show_format','-show_streams','-of','json',file]);const j=JSON.parse(out);return {duration:Number(j.format?.duration),streams:j.streams||[]};}
 export function checkVoiceDuration(media,duration){

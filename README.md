@@ -132,6 +132,14 @@ O site institucional e a landing `/lexispredict/` usam estilos finais leves em `
 Executar `node --test sales/conversion-redesign.test.mjs` junto à suíte do GitHub para validar os CTAs oficiais, semântica, design responsivo, redução de movimento, URLs e preservação dos módulos anteriores. A alteração visual não inclui sistema de checkout nem captura automática de leads.
 
 
+## Vídeo com o chat comum e o Voice Studio
+
+[Abrir o editor com o exemplo do Infinitum](https://estudio-livre.w1-capital-sales.pages.dev/)
+
+O [Estúdio Livre](projetos/estudio-livre/index.html) recebe o roteiro em JSON, anima a personagem em 3D e gera a voz no dispositivo. Abra **Projetos → Estúdio Livre → Copiar prompt**. Cole no chat, adicione o tema e leve a resposta para **Colar roteiro**. Escolha a voz, gere as falas e revise antes de exportar. Funciona sem assinatura de voz, chave de API ou modo Work.
+
+Consulte o [guia do Estúdio Livre](scripts/estudio-livre/README.md) para os requisitos, o formato do roteiro e a versão portátil.
+
 ## Estúdio 3D para Reels
 
 Em [Projetos](projetos/index.html), abra o [Estúdio 3D](projetos/estudio-3d/index.html) ou envie as cinco cenas do criador de roteiros para a animação da robozinha. O editor funciona no navegador e permite ajustar a duração à narração, rever cada quadro, salvar o projeto e exportar legendas, imagens e uma gravação de prévia. A voz fica no dispositivo.
