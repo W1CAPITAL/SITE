@@ -1,0 +1,2 @@
+# Produzir Reel viral
+Gancho de conflito/payoff em 0-2s, primeira entrega antes de 5s, setup depois, loops em cascata. Atração sem pitch; produto separado. CTA palavra-chave nos comentários + ativo gratuito real na DM (ex. Comenta PRAZO + checklist). Legenda curta com gancho, manda-pra-um-amigo nomeado, hashtags do nicho. 1080x1920, legendas grandes com contorno sem caixas, música audível sem silêncio morto, mix WAV primeiro mux depois, faststart. Conferir frames e ffprobe. Mostrar versão exata antes de publicar; espaçar posts.

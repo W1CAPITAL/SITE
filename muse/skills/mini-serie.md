@@ -1,0 +1,2 @@
+# Mini-série
+Espelhar o original batida a batida (~2:30-3:00, ~15 cenas), respiro entre falas, close-ups do ofício sem fala, sem pitch, termina em Continua... + Comenta PARTE 2. Davi protagonista: frente, undercut cacheado (laterais raspadas, cachos só no topo pra direita), terno escuro, óculos redondos, bigode/cavanhaque. Áudio completo primeiro (todas as falas), clipes em etapas conforme limite de geração.

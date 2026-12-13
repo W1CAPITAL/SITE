@@ -1,0 +1,2 @@
+# Publicar YouTube
+Studio: título PT direto com promessa, descrição com CTA palavra-chave, tags mescladas do nicho (500 caracteres), categoria Música, pt-BR, capa personalizada, não é conteúdo para crianças. Completo + Short reconstruído vertical (não crop) + post na Comunidade + comentário do canal. Fixar comentário exige verificação de recursos avançados do dono. Conferir checagem de direitos e reportar resultado exato.

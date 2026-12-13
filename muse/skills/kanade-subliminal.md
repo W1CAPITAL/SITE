@@ -1,0 +1,2 @@
+# Canal -kanade (subliminal/nightcore)
+Formato que o público quer: áudio subliminal pt-BR de entidade que deseja e visita a pessoa + nightcore. Personagem chamativo sem falar, subliminal bem baixinho, legendas dinâmicas quando a referência tiver (sem legenda quando ele mandar tirar). Tags dos antigos mescladas. Capa estilo antigo. Monitorar 2x/dia sem responder comentários sem aprovação. Temas por demanda de busca (Lilith > succubus; incubus público próprio).
