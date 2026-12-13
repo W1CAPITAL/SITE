@@ -1,0 +1,71 @@
+name: VoiceStudio - nova interpretação brasileira
+on:
+  push:
+    branches: [studio/dia-zero-motion-comic-20261213]
+    paths: ['.github/workflows/voicestudio-recriacao.yml']
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech model
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+          python -m pip install chatterbox-tts==0.1.6 soundfile
+      - name: Generate original acting takes in Portuguese
+        run: |
+          mkdir -p out
+          cat > voice.py <<'PY'
+          import torch, torchaudio, json, pathlib, random, numpy as np
+          from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+          out=pathlib.Path('out')
+          torch.set_num_threads(4)
+          torch.manual_seed(251); random.seed(251); np.random.seed(251)
+          original_load=torch.load
+          def cpu_load(*args,**kwargs):
+              kwargs.setdefault('map_location','cpu')
+              return original_load(*args,**kwargs)
+          torch.load=cpu_load
+          model=ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+          lines=[
+            (0, 'Uma alternativa à ElevenLabs, de código aberto. E o melhor: ela roda direto na sua máquina.', .63),
+            (1, 'Sem assinatura obrigatória para rodar localmente. O que dá pra fazer com ela? Praticamente tudo que você espera de um estúdio de voz.', .61),
+            (2, 'Clone uma voz autorizada. Duble vídeos em outros idiomas. Transforme textos em audiolivros.', .60),
+            (3, 'Escolha entre diferentes motores de voz, sem ficar preso a um só. E sabe o que é interessante?', .65),
+            (4, 'Você pode produzir suas próprias narrações, no seu computador. Quer testar? Conheça o Voice Studio. Comenta voice.', .57),
+          ]
+          timings=[]
+          for i,text,emotion in lines:
+              with torch.inference_mode():
+                  a=model.generate(text,language_id='pt',exaggeration=emotion,cfg_weight=.32,temperature=.75)
+              a=a.detach().cpu()
+              assert a.numel()>model.sr*.5 and torch.isfinite(a).all()
+              peak=float(a.abs().max())
+              assert peak>.005
+              a=a*(min(.87/peak,1.5))
+              file=f'{i:02d}.wav'
+              torchaudio.save(str(out/file),a,model.sr)
+              sec=a.shape[-1]/model.sr
+              timings.append(dict(shot=i,text=text,seconds=sec,filename=file))
+              (out/'timings.json').write_text(json.dumps(timings,ensure_ascii=False,indent=2))
+              print(i,round(sec,2),flush=True)
+          PY
+          python -u voice.py
+      - name: Save audio takes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voicestudio-recriacao-voz
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7
